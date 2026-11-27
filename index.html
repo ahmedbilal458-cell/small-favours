@@ -13,7 +13,8 @@
 /* ==========================================================================
    Small favours: Lesson 4.5, Canadian Tire Code of Conduct (Harlowe 3.3)
    Brand: White and Steel base, Soft Black text. CT Red only for prices,
-   the Code and the Triangle. Fonts and illustrations live in zz-assets.css.
+   the Code, the Triangle and the main button (it matches Rise's Continue).
+   Fonts and illustrations live in zz-assets.css.
    ========================================================================== */
 
 :root {
@@ -219,7 +220,7 @@ tw-story ::selection { background: var(--ink); color: var(--white); }
 @media (hover: hover) { .rule tw-link:hover { border-color: var(--ink); } }
 .code { padding: clamp(14px, 2.2vh, 20px) 20px clamp(16px, 2.4vh, 22px); background: var(--steel); border-radius: 10px; animation: rise .4s var(--ease-out) both; }
 .code-src, .rules-h { display: flex; align-items: center; gap: 9px; }
-.code-src { font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--red); }
+.code-src { font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--dark-red); }  /* 5.4:1 on Steel; CT Red is 4.5:1 */
 .code-src::before, .rules-h::before { content: ""; flex: none; width: 14px; height: 10px; background: var(--red); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .code-text { margin-top: 8px !important; font-size: clamp(15px, 2.2vh, 17px); line-height: 1.5; }
 
@@ -230,15 +231,22 @@ tw-story ::selection { background: var(--ink); color: var(--white); }
   border: 2px solid var(--ink); border-radius: 8px; font-size: 17px; font-weight: 700;
   transition: background-color .15s ease-out, transform .12s ease-out;
 }
-.btn tw-link { background: var(--ink); color: var(--white); }
+/* Colours are set for every link state. Harlowe marks links to screens already seen as
+   .visited (every link after "Try again"), and touch screens keep :hover after a tap, so the
+   generic link reset above would otherwise turn the label Soft Black on a dark button. */
+tw-story .btn tw-link, tw-story .btn tw-link.visited, tw-story .btn tw-link:hover, tw-story .btn tw-link.visited:hover {
+  background: var(--red); border-color: var(--red); color: var(--white);
+}
+tw-story .btn-2 tw-link, tw-story .btn-2 tw-link.visited, tw-story .btn-2 tw-link:hover, tw-story .btn-2 tw-link.visited:hover {
+  background: var(--white); color: var(--ink);
+}
 .btn tw-link::after, .btn-2 tw-link::after { content: ""; width: 20px; height: 20px; background-color: currentColor; -webkit-mask: var(--i-arrow) center / contain no-repeat; mask: var(--i-arrow) center / contain no-repeat; transition: transform .15s ease-out; }
-.btn-2 tw-link { background: var(--white); color: var(--ink); }
 .btn-2 tw-link::after { -webkit-mask-image: var(--i-again); mask-image: var(--i-again); }
 .btn tw-link:active, .btn-2 tw-link:active { transform: scale(.98); }
 @media (hover: hover) {
-  .btn tw-link:hover { background: var(--charcoal); border-color: var(--charcoal); color: var(--white); }
+  tw-story .btn tw-link:hover, tw-story .btn tw-link.visited:hover { background: var(--dark-red); border-color: var(--dark-red); }
   .btn tw-link:hover::after { transform: translateX(3px); }
-  .btn-2 tw-link:hover { background: var(--steel); }
+  tw-story .btn-2 tw-link:hover, tw-story .btn-2 tw-link.visited:hover { background: var(--steel); }
 }
 .done { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; font-weight: 700; animation: rise .4s var(--ease-out) both; }
 .done .badge { width: 36px; height: 36px; }
@@ -276,7 +284,7 @@ tw-story ::selection { background: var(--ink); color: var(--white); }
 .ic-wrap { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--steel); }
 .ic-wrap .ic { width: 22px; height: 22px; }
 .c-label { font-size: 13px; font-weight: 500; color: var(--ink-2); }
-.c-val { font-size: clamp(16px, 2.4vh, 19px); font-weight: 700; overflow-wrap: anywhere; }
+.c-val { font-size: clamp(16px, 2.4vh, 19px); font-weight: 700; overflow-wrap: break-word; }
 .c-val a { color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 
 /* ---------- Choreography ---------- */
@@ -309,8 +317,10 @@ tw-story ::selection { background: var(--ink); color: var(--white); }
 @keyframes lift { to { clip-path: inset(0 0 100% 0); } }
 @keyframes drop { from { transform: translateY(-101%); } to { transform: none; } }
 
-/* ---------- Narrow screens: stack the picture above the dialogue, allow scrolling ---------- */
-@media (max-width: 699px) {
+/* ---------- Narrow screens: stack the picture above the dialogue, allow scrolling ----------
+   The breakpoint sits below 698px, the width of the Rise lesson column, so the embed on a
+   laptop gets the side-by-side layout and every choice shows without scrolling. */
+@media (max-width: 639px) {
   .screen {
     --pad: 16px;
     grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto;
@@ -344,8 +354,60 @@ tw-story ::selection { background: var(--ink); color: var(--white); }
   .chip { left: 10px; right: auto; top: 10px; bottom: 10px; width: 46%; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
 }
 
+/* ---------- Phones inside a fixed-height frame (the Rise embed is 720px tall) ----------
+   Tighter picture and spacing so most day screens fit the frame without scrolling. */
+@media (max-width: 639px) and (max-height: 760px) {
+  .stage { aspect-ratio: 10 / 9; }
+  .screen-summary .stage { aspect-ratio: auto; height: 420px; }
+  .top { padding: 10px var(--pad) 8px; }
+  .main { padding: 14px var(--pad) 18px; }
+  .day, .title-sm { font-size: 32px; }
+  .verdict h1 { font-size: 30px; }
+  .ask { margin: 4px 0 10px !important; font-size: 17px; }
+  .choices { gap: 7px; }
+  .choice tw-link { min-height: 48px; font-size: 15px; padding: 6px 12px 6px 10px; gap: 10px; }
+  .choice tw-link::before { width: 28px; height: 28px; font-size: 14px; }
+  .lede, .why { font-size: 17px; }
+  .rule { margin-top: 12px; }
+  .actions { margin-top: 16px; }
+  .contact { margin-top: 12px !important; }
+  .contact li { padding: 8px 0; }
+}
+
+/* ---------- Medium widths (the Rise lesson column is 698px): a wider dialogue panel ---------- */
+@media (min-width: 640px) and (max-width: 899px) {
+  .screen { --pad: 22px; --tri-w: 72px; grid-template-columns: 42fr 58fr; }
+  .top { padding-top: 16px; }
+  .course { font-size: 13px; }
+  .steps li { width: 56px; }
+  .steps .lg { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .steps .sm { display: inline; }
+  .main { padding-top: 10px; padding-bottom: 20px; }
+  .title { font-size: 44px; }
+  .day, .title-sm { font-size: 36px; }
+  .verdict h1 { font-size: 32px; }
+  .badge { width: 42px; height: 42px; }
+  .lede, .why { font-size: 18px; }
+  .ask { font-size: 18px; margin: 6px 0 14px !important; }
+  .choice tw-link { min-height: 52px; font-size: 16px; gap: 12px; padding: 7px 14px 7px 10px; }
+  .code-text { font-size: 15px; }
+  .scene-monday .tag, .scene-friday .tag { left: 63%; }  /* the narrow picture crops the sides; keep the price on screen */
+  .rules-h { margin-top: 20px !important; }
+  .rule-name { font-size: 16px; } .rule-text { font-size: 15px; }
+  /* Summary: the picture column is narrow, so the days stack as rows */
+  .strips { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, 1fr); }
+  .strip { background-size: 100% auto; background-position: 50% var(--py); }
+  .strip.scene-monday { --py: 30%; }
+  .strip.scene-wednesday { --py: 42%; }
+  .strip.scene-friday { --py: 70%; }
+  .chip { left: 8px; right: auto; top: 8px; bottom: 8px; width: 50%; min-height: 0; padding: 8px 10px; display: flex; flex-direction: column; justify-content: center; }
+  .chip-day { font-size: 12px; }
+  .chip-v { font-size: 15px; }
+  .chip-did { font-size: 13px; }
+}
+
 /* ---------- Short desktop windows (e.g. a 16:9 Rise embed): tighter spacing ---------- */
-@media (min-width: 700px) and (max-height: 620px) {
+@media (min-width: 640px) and (max-height: 620px) {
   .screen { --tri-w: 80px; }
   .top { padding-top: 12px; }
   .main { padding-top: 8px; padding-bottom: 14px; }
@@ -455,9 +517,16 @@ tw-story ::selection { background: var(--ink); color: var(--white); }
     }
   }
 
+  // Harlowe links can be tabbed to but carry no role, so screen readers read them as plain text.
+  function labelLinks() {
+    var links = document.querySelectorAll("tw-link:not([role])");
+    for (var i = 0; i < links.length; i++) links[i].setAttribute("role", "button");
+  }
+
   // Harlowe detaches and reattaches <tw-story> while it renders, so watch the whole document.
   new MutationObserver(function () {
     finishHarloweTransitions();
+    labelLinks();
     setTimeout(checkPassage, 0);
   }).observe(document.documentElement, { childList: true, subtree: true });
   // Harlowe may have rendered the first passage before this script runs
@@ -661,7 +730,7 @@ tw-story ::selection { background: var(--ink); color: var(--white); }
     &lt;h1 class=&quot;title-sm&quot; tabindex=&quot;-1&quot; data-autofocus&gt;Speak up&lt;/h1&gt;
     &lt;p class=&quot;lede&quot;&gt;If an offer might break the Code, tell the Triangle Ethics Office (TEO). You can stay anonymous.&lt;/p&gt;
     &lt;ul class=&quot;contact&quot;&gt;
-      &lt;li&gt;&lt;span class=&quot;ic-wrap&quot;&gt;&lt;i class=&quot;ic ic-globe&quot;&gt;&lt;/i&gt;&lt;/span&gt;&lt;div&gt;&lt;p class=&quot;c-label&quot;&gt;TEO Hotline, online&lt;/p&gt;&lt;p class=&quot;c-val&quot;&gt;&lt;a href=&quot;https://www.canadiantire.ethicspoint.com&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;canadiantire.ethicspoint.com&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;span class=&quot;ic-wrap&quot;&gt;&lt;i class=&quot;ic ic-globe&quot;&gt;&lt;/i&gt;&lt;/span&gt;&lt;div&gt;&lt;p class=&quot;c-label&quot;&gt;TEO Hotline, online&lt;/p&gt;&lt;p class=&quot;c-val&quot;&gt;&lt;a href=&quot;https://www.canadiantire.ethicspoint.com&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;canadiantire.&lt;wbr&gt;ethicspoint.com&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;&lt;/li&gt;
       &lt;li&gt;&lt;span class=&quot;ic-wrap&quot;&gt;&lt;i class=&quot;ic ic-phone&quot;&gt;&lt;/i&gt;&lt;/span&gt;&lt;div&gt;&lt;p class=&quot;c-label&quot;&gt;TEO Hotline, Canada and U.S.&lt;/p&gt;&lt;p class=&quot;c-val&quot;&gt;&lt;a class=&quot;num&quot; href=&quot;tel:+18006206943&quot;&gt;1-800-620-6943&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;&lt;/li&gt;
       &lt;li&gt;&lt;span class=&quot;ic-wrap&quot;&gt;&lt;i class=&quot;ic ic-mail&quot;&gt;&lt;/i&gt;&lt;/span&gt;&lt;div&gt;&lt;p class=&quot;c-label&quot;&gt;Email the TEO&lt;/p&gt;&lt;p class=&quot;c-val&quot;&gt;&lt;a href=&quot;mailto:TEO@cantire.com&quot;&gt;TEO@cantire.com&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;&lt;/li&gt;
     &lt;/ul&gt;
